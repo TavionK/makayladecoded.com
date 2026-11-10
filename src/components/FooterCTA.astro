@@ -4,25 +4,32 @@ import { Icon } from "astro-icon/components";
 ---
 
 <section aria-labelledby="footer-cta-heading" class="px-5 py-20 text-center sm:px-8">
-  <div class="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-accent-deep px-8 py-14 shadow-lg sm:px-12">
+  <div
+    class="bg-accent-deep relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-8 py-14 shadow-lg sm:px-12"
+  >
     <!-- Decorative bubbles -->
-    <div class="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-white/10" aria-hidden="true"></div>
-    <div class="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-white/10" aria-hidden="true"></div>
+    <div class="absolute -top-16 -right-16 h-52 w-52 rounded-full bg-white/10" aria-hidden="true">
+    </div>
+    <div class="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-white/10" aria-hidden="true">
+    </div>
 
     <!-- Eyebrow -->
-    <p class="mb-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-white/50">
+    <p class="mb-4 font-mono text-xs font-bold tracking-[0.2em] text-white/70 uppercase">
       Get in touch
     </p>
 
     <!-- Headline -->
-    <h2 id="footer-cta-heading" class="mb-4 font-serif text-3xl leading-tight text-white sm:text-4xl md:text-[2.75rem]">
+    <h2
+      id="footer-cta-heading"
+      class="mb-4 font-serif text-3xl leading-tight text-white sm:text-4xl md:text-[2.75rem]"
+    >
       Let's <em class="italic">decode</em> something together.
     </h2>
 
     <!-- Body -->
     <p class="mb-10 font-sans text-base leading-relaxed text-white/85">
-      Have a question, a collaboration in mind, or just want to talk security?
-      I'd love to hear from you.
+      Have a question, a collaboration in mind, or just want to talk security? I'd love to hear from
+      you.
     </p>
 
     <!-- Pill buttons -->
@@ -30,7 +37,7 @@ import { Icon } from "astro-icon/components";
       <a
         href="mailto:makayla.b.ferrell@gmail.com"
         aria-label="Email Makayla"
-        class="focus-ring-white flex w-full items-center justify-center gap-2 rounded-full sm:w-auto bg-white px-6 py-2.5 font-sans text-sm font-semibold text-accent-deep transition-opacity hover:opacity-90"
+        class="focus-ring-white text-accent-deep flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 font-sans text-sm font-semibold transition-opacity hover:opacity-90 sm:w-auto"
       >
         <Mail size={15} aria-hidden="true" />
         Email
@@ -40,7 +47,7 @@ import { Icon } from "astro-icon/components";
         target="_blank"
         rel="noopener noreferrer"
         aria-label="View Makayla's Medium profile (opens in a new tab)"
-        class="focus-ring-white flex w-full items-center justify-center gap-2 rounded-full sm:w-auto border border-white/30 bg-white/10 px-6 py-2.5 font-sans text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+        class="focus-ring-white flex w-full items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-2.5 font-sans text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
       >
         <Icon name="simple-icons:medium" size={15} aria-hidden="true" />
         Medium
@@ -50,7 +57,7 @@ import { Icon } from "astro-icon/components";
         target="_blank"
         rel="noopener noreferrer"
         aria-label="View Makayla's LinkedIn profile (opens in a new tab)"
-        class="focus-ring-white flex w-full items-center justify-center gap-2 rounded-full sm:w-auto border border-white/30 bg-white/10 px-6 py-2.5 font-sans text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+        class="focus-ring-white flex w-full items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-2.5 font-sans text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
       >
         <Icon name="simple-icons:linkedin" size={15} aria-hidden="true" />
         LinkedIn
