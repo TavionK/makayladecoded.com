@@ -2,7 +2,7 @@
 import { Menu, X } from "@lucide/astro";
 
 interface Props {
-  active?: "home" | "blog" | "speaking" | "contact";
+  active?: "home" | "blog" | "travel" | "speaking" | "contact";
 }
 
 const { active = "home" } = Astro.props;
@@ -17,9 +17,17 @@ const activeUnderline =
   <div class="mx-auto max-w-6xl px-5 sm:px-8">
     <nav aria-label="Site" class="flex h-16 items-center justify-between">
       <!-- Logo -->
-      <a href="/" aria-label="Makayla Decoded — home" class="text-brand shrink-0 font-sans text-lg font-semibold">
-        <span aria-hidden="true" class="font-extrabold sm:hidden">M<span class="text-accent">D</span></span>
-        <span aria-hidden="true" class="hidden sm:inline">Makayla <span class="text-accent font-semibold">Decoded</span></span>
+      <a
+        href="/"
+        aria-label="Makayla Decoded — home"
+        class="text-brand shrink-0 font-sans text-lg font-semibold"
+      >
+        <span aria-hidden="true" class="font-extrabold sm:hidden"
+          >M<span class="text-accent">D</span></span
+        >
+        <span aria-hidden="true" class="hidden sm:inline"
+          >Makayla <span class="text-accent font-semibold">Decoded</span></span
+        >
       </a>
 
       <!-- Desktop nav -->
@@ -27,18 +35,18 @@ const activeUnderline =
         <a
           href="/"
           aria-current={active === "home" ? "page" : undefined}
-          class:list={[linkBase, active === "home" && activeUnderline]}
-        >Home</a>
+          class:list={[linkBase, active === "home" && activeUnderline]}>Home</a
+        >
         <a
           href="/blog"
           aria-current={active === "blog" ? "page" : undefined}
-          class:list={[linkBase, active === "blog" && activeUnderline]}
-        >Blog</a>
+          class:list={[linkBase, active === "blog" && activeUnderline]}>Blog</a
+        >
         <a
           href="/speaking"
           aria-current={active === "speaking" ? "page" : undefined}
-          class:list={[linkBase, active === "speaking" && activeUnderline]}
-        >Speaking</a>
+          class:list={[linkBase, active === "speaking" && activeUnderline]}>Speaking</a
+        >
         <a
           href="/contact"
           aria-current={active === "contact" ? "page" : undefined}
@@ -69,7 +77,7 @@ const activeUnderline =
 <!-- Full-screen mobile overlay -->
 <div
   id="nav-overlay"
-  class="bg-bg pointer-events-none fixed inset-0 z-999 flex flex-col opacity-0 motion-reduce:transition-none transition-opacity duration-300 md:hidden"
+  class="bg-bg pointer-events-none fixed inset-0 z-999 flex flex-col opacity-0 transition-opacity duration-300 motion-reduce:transition-none md:hidden"
   aria-hidden="true"
   inert
 >

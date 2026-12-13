@@ -1,0 +1,41 @@
+---
+import { Image } from "astro:assets";
+import PhotoPlaceholder from "./PhotoPlaceholder.astro";
+
+interface Props {
+  photo: {
+    src?: string;
+    alt: string;
+    aspect: "16/9" | "3/2" | "4/5" | "1/1";
+  };
+  tone?: "default" | "hero";
+  loading?: "lazy" | "eager";
+  class?: string;
+}
+
+const { photo, tone = "default", loading = "lazy", class: className } = Astro.props;
+
+const ASPECT_RATIOS: Record<string, number> = {
+  "16/9": 16 / 9,
+  "3/2": 3 / 2,
+  "4/5": 4 / 5,
+  "1/1": 1,
+};
+const RENDER_WIDTH = 1200;
+const renderHeight = Math.round(RENDER_WIDTH / ASPECT_RATIOS[photo.aspect]);
+---
+
+{
+  photo.src ? (
+    <Image
+      src={photo.src}
+      width={RENDER_WIDTH}
+      height={renderHeight}
+      alt={photo.alt}
+      loading={loading}
+      class:list={["h-full w-full object-cover", className]}
+    />
+  ) : (
+    <PhotoPlaceholder aspect={photo.aspect} label={photo.alt} tone={tone} fill class={className} />
+  )
+}

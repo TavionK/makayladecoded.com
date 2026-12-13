@@ -5,10 +5,12 @@ interface Props {
   aspect?: "16/9" | "3/2" | "4/5" | "1/1";
   label: string;
   tone?: "default" | "hero";
+  /** Fill the parent's sizing box instead of owning its own aspect-ratio. */
+  fill?: boolean;
   class?: string;
 }
 
-const { aspect = "3/2", label, tone = "default", class: className } = Astro.props;
+const { aspect = "3/2", label, tone = "default", fill = false, class: className } = Astro.props;
 
 const aspectClass = {
   "16/9": "aspect-video",
@@ -21,7 +23,7 @@ const aspectClass = {
 <div
   class:list={[
     "relative flex w-full flex-col items-center justify-center gap-2 overflow-hidden",
-    aspectClass,
+    fill ? "h-full" : aspectClass,
     tone === "hero" ? "bg-photo-hero" : "bg-photo",
     className,
   ]}
