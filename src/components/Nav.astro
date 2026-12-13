@@ -48,6 +48,11 @@ const activeUnderline =
           class:list={[linkBase, active === "speaking" && activeUnderline]}>Speaking</a
         >
         <a
+          href="/travel"
+          aria-current={active === "travel" ? "page" : undefined}
+          class:list={[linkBase, active === "travel" && activeUnderline]}>Travel</a
+        >
+        <a
           href="/contact"
           aria-current={active === "contact" ? "page" : undefined}
           class:list={[
@@ -132,6 +137,18 @@ const activeUnderline =
       ]}
     >
       Speaking
+    </a>
+    <a
+      href="/travel"
+      aria-current={active === "travel" ? "page" : undefined}
+      class:list={[
+        "font-serif text-4xl transition-colors duration-200",
+        active === "travel"
+          ? "text-accent italic underline underline-offset-4"
+          : "text-brand hover:text-accent hover:italic",
+      ]}
+    >
+      Travel
     </a>
     <a
       href="/contact"

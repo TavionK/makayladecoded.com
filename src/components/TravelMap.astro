@@ -71,7 +71,8 @@ const routeJson = JSON.stringify(routeStops).replace(/</g, "\\u003c");
     lng: number;
   }
 
-  const TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+  const CARTO_API_KEY = import.meta.env.PUBLIC_CARTO_API_KEY as string | undefined;
+  const TILE_URL = `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png${CARTO_API_KEY ? `?key=${CARTO_API_KEY}` : ""}`;
   const TILE_ATTRIBUTION =
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
 
