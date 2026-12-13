@@ -1,0 +1,227 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import TripCover from "../../components/TripCover.astro";
+import PhotoLayoutGroup from "../../components/PhotoLayoutGroup.astro";
+import Lightbox from "../../components/Lightbox.astro";
+import { slugify } from "../../lib/slugify";
+import {
+  formatDatesAndLength,
+  tripLengthDays,
+  citiesLabel,
+  routeLabel,
+  cityCountLabel,
+} from "../../lib/trip-format";
+
+export async function getStaticPaths() {
+  const trips = await getCollection("trips", ({ data }) => !data.draft);
+  return trips.map((trip) => ({ params: { slug: trip.id }, props: { trip } }));
+}
+
+type Props = { trip: CollectionEntry<"trips"> };
+const { trip } = Astro.props;
+const { Content } = await render(trip);
+
+const allTrips = await getCollection("trips", ({ data }) => !data.draft);
+const chronological = [...allTrips].sort((a, b) => a.data.start.getTime() - b.data.start.getTime());
+const currentIndex = chronological.findIndex((t) => t.id === trip.id);
+const prevTrip = currentIndex > 0 ? chronological[currentIndex - 1] : undefined;
+const nextTrip =
+  currentIndex < chronological.length - 1 ? chronological[currentIndex + 1] : undefined;
+
+const metaLine = `${formatDatesAndLength(trip.data.start, trip.data.end, trip.data.datesTbd)} · ${cityCountLabel(trip.data.stops)}`;
+
+const LAYOUT_ORDER = ["full", "pair", "triple", "mixed"] as const;
+const LAYOUT_SIZES: Record<(typeof LAYOUT_ORDER)[number], number> = {
+  full: 1,
+  pair: 2,
+  triple: 3,
+  mixed: 3,
+};
+
+function chunk<T>(arr: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+
+let runningPhotoCount = 0;
+const stopSections = trip.data.stops.map((stop, i) => {
+  const layout = LAYOUT_ORDER[i % LAYOUT_ORDER.length];
+  const groupSize = LAYOUT_SIZES[layout];
+  const items = stop.photos.map((photo, localIndex) => ({
+    photo,
+    index: runningPhotoCount + localIndex,
+  }));
+  runningPhotoCount += stop.photos.length;
+  return {
+    stop,
+    number: i + 1,
+    id: slugify(stop.city),
+    layout,
+    groups: chunk(items, groupSize),
+  };
+});
+
+const allStopPhotos = trip.data.stops.flatMap((s) => s.photos);
+
+const description = trip.data.datesTbd
+  ? `An upcoming trip through ${citiesLabel(trip.data.stops)}.`
+  : `A ${tripLengthDays(trip.data.start, trip.data.end)}-day trip through ${citiesLabel(trip.data.stops)}.`;
+---
+
+<Layout
+  title={`${trip.data.title} | Makayla Ferrell Travel`}
+  description={description}
+  active="travel"
+  image={trip.data.cover.src}
+>
+  <!-- ─── Cover ─── -->
+  <section class="relative h-[420px] w-full overflow-hidden sm:h-[480px] lg:h-[560px]">
+    <TripCover photo={trip.data.cover} tone="hero" loading="eager" />
+    <div
+      class="from-brand/85 via-brand/20 pointer-events-none absolute inset-0 bg-gradient-to-t to-transparent"
+    >
+    </div>
+
+    <div class="absolute inset-x-0 top-0 p-5 sm:p-8">
+      <div class="mx-auto max-w-6xl">
+        <a
+          href="/travel"
+          class="focus-ring-white inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-white/90 hover:text-white"
+        >
+          <span aria-hidden="true">←</span> All trips
+        </a>
+      </div>
+    </div>
+
+    <div class="absolute inset-x-0 bottom-0 p-5 sm:p-8">
+      <div class="mx-auto max-w-6xl">
+        <p class="mb-3 font-mono text-xs font-bold tracking-widest text-white/80 uppercase">
+          {metaLine}
+        </p>
+        <h1 class="mb-3 font-serif text-4xl leading-[1.1] text-white sm:text-5xl md:text-[3.25rem]">
+          {trip.data.title}
+        </h1>
+        <p class="font-mono text-sm text-white/70">{routeLabel(trip.data.stops)}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Intro + route mini-map ─── -->
+  <section aria-labelledby="intro-heading" class="px-5 py-16 sm:px-8 lg:py-24">
+    <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
+      <div class="max-w-2xl">
+        <h2 id="intro-heading" class="sr-only">
+          About the {trip.data.title} trip
+        </h2>
+        <div class="text-muted font-sans text-base leading-relaxed">
+          <Content />
+        </div>
+
+        <ol aria-label="Stops on this trip" class="mt-8 flex flex-col gap-3 p-0">
+          {
+            stopSections.map(({ stop, number, id }) => (
+              <li class="list-none">
+                <a
+                  href={`#${id}`}
+                  class="focus-ring group inline-flex items-center gap-3 rounded-lg"
+                >
+                  <span class="border-accent text-accent flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs">
+                    {number}
+                  </span>
+                  <span class="text-brand group-hover:text-accent font-sans text-sm transition-colors">
+                    {stop.city}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div
+        class="border-line bg-tint flex aspect-square items-center justify-center rounded-2xl border p-6 lg:aspect-auto lg:h-full lg:min-h-[22rem]"
+      >
+        <p class="text-muted text-center font-mono text-xs tracking-wide uppercase">
+          Route map arrives with TravelMap
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── City sections ─── -->
+  {
+    stopSections.map(({ stop, number, id, layout, groups }) => (
+      <section
+        id={id}
+        aria-labelledby={`${id}-heading`}
+        class="border-line scroll-mt-20 border-t px-5 py-16 sm:px-8 lg:py-20"
+      >
+        <div class="mx-auto max-w-4xl">
+          <p class="text-accent mb-3 font-mono text-xs font-bold tracking-widest uppercase">
+            {String(number).padStart(2, "0")}
+          </p>
+          <h2 id={`${id}-heading`} class="text-brand mb-4 font-serif text-3xl sm:text-4xl">
+            {stop.city}
+          </h2>
+          {stop.body && (
+            <p class="text-muted mb-10 max-w-2xl font-sans text-base leading-relaxed">
+              {stop.body}
+            </p>
+          )}
+
+          <div class="flex flex-col gap-3">
+            {groups.map((group) => (
+              <PhotoLayoutGroup layout={layout} items={group} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <!-- ─── Previous / next ─── -->
+  <section aria-label="More trips" class="bg-band px-5 py-16 sm:px-8 sm:py-20">
+    <div class="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2">
+      {
+        prevTrip && (
+          <a
+            href={`/travel/${prevTrip.id}`}
+            class="focus-ring group border-line bg-surface flex items-center gap-4 rounded-2xl border p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <div class="h-20 w-28 shrink-0 overflow-hidden rounded-xl">
+              <TripCover photo={prevTrip.data.cover} />
+            </div>
+            <div>
+              <p class="text-accent mb-1 font-mono text-[0.65rem] font-bold tracking-widest uppercase">
+                ← Previous trip
+              </p>
+              <p class="text-brand font-serif text-lg leading-snug">{prevTrip.data.title}</p>
+            </div>
+          </a>
+        )
+      }
+      {
+        nextTrip && (
+          <a
+            href={`/travel/${nextTrip.id}`}
+            class="focus-ring group border-line bg-surface flex items-center justify-end gap-4 rounded-2xl border p-4 text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:col-start-2"
+          >
+            <div>
+              <p class="text-accent mb-1 font-mono text-[0.65rem] font-bold tracking-widest uppercase">
+                Next trip →
+              </p>
+              <p class="text-brand font-serif text-lg leading-snug">{nextTrip.data.title}</p>
+            </div>
+            <div class="h-20 w-28 shrink-0 overflow-hidden rounded-xl">
+              <TripCover photo={nextTrip.data.cover} />
+            </div>
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <Lightbox photos={allStopPhotos} />
+</Layout>

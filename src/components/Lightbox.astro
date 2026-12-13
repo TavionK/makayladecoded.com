@@ -1,0 +1,198 @@
+---
+import { X, ChevronLeft, ChevronRight } from "@lucide/astro";
+
+interface Photo {
+  src?: string;
+  alt: string;
+  caption?: string;
+  aspect: "16/9" | "3/2" | "4/5" | "1/1";
+}
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+const photosJson = JSON.stringify(photos).replace(/</g, "\\u003c");
+---
+
+<div
+  id="lightbox"
+  class="bg-photo-hero/95 fixed inset-0 z-999 hidden items-center justify-center p-4 sm:p-8"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Photo viewer"
+  inert
+>
+  <script type="application/json" id="lightbox-data" set:html={photosJson} />
+
+  <button
+    id="lightbox-close"
+    type="button"
+    aria-label="Close photo viewer"
+    class="focus-ring-white absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+  >
+    <X size={20} aria-hidden="true" />
+  </button>
+
+  <button
+    id="lightbox-prev"
+    type="button"
+    aria-label="Previous photo"
+    class="focus-ring-white absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-6"
+  >
+    <ChevronLeft size={24} aria-hidden="true" />
+  </button>
+
+  <button
+    id="lightbox-next"
+    type="button"
+    aria-label="Next photo"
+    class="focus-ring-white absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-6"
+  >
+    <ChevronRight size={24} aria-hidden="true" />
+  </button>
+
+  <div class="flex max-h-full w-full max-w-3xl flex-col items-center gap-3">
+    <div
+      id="lightbox-media"
+      class="relative flex max-h-[70vh] w-full items-center justify-center overflow-hidden rounded-2xl bg-white/5"
+    >
+    </div>
+    <p id="lightbox-caption" class="text-center font-sans text-sm text-white/85"></p>
+    <p id="lightbox-counter" class="font-mono text-xs text-white/50"></p>
+  </div>
+</div>
+
+<script>
+  type Photo = { src?: string; alt: string; caption?: string; aspect: string };
+
+  const overlay = document.getElementById("lightbox") as HTMLElement;
+  const media = document.getElementById("lightbox-media") as HTMLElement;
+  const captionEl = document.getElementById("lightbox-caption") as HTMLElement;
+  const counterEl = document.getElementById("lightbox-counter") as HTMLElement;
+  const closeBtn = document.getElementById("lightbox-close") as HTMLElement;
+  const prevBtn = document.getElementById("lightbox-prev") as HTMLElement;
+  const nextBtn = document.getElementById("lightbox-next") as HTMLElement;
+  const dataEl = document.getElementById("lightbox-data");
+
+  const photos: Photo[] = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
+
+  let currentIndex = 0;
+  let triggerEl: HTMLElement | null = null;
+
+  function show(index: number) {
+    if (photos.length === 0) return;
+    currentIndex = (index + photos.length) % photos.length;
+    const photo = photos[currentIndex];
+    media.textContent = "";
+
+    if (photo.src) {
+      const img = document.createElement("img");
+      img.src = photo.src;
+      img.alt = photo.alt;
+      img.className = "max-h-[70vh] w-full object-contain";
+      media.appendChild(img);
+    } else {
+      const box = document.createElement("div");
+      box.className =
+        "flex min-h-[50vh] w-full flex-col items-center justify-center gap-2 px-6 text-center";
+      const label = document.createElement("p");
+      label.className = "font-mono text-xs tracking-wide text-white/50 uppercase";
+      label.textContent = photo.alt;
+      box.appendChild(label);
+      media.appendChild(box);
+    }
+
+    captionEl.textContent = photo.caption || photo.alt;
+    counterEl.textContent = `${currentIndex + 1} / ${photos.length}`;
+  }
+
+  function getFocusable(): HTMLElement[] {
+    return Array.from(overlay.querySelectorAll<HTMLElement>("button"));
+  }
+
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.key === "Escape") {
+      close();
+      return;
+    }
+    if (e.key === "ArrowRight") {
+      show(currentIndex + 1);
+      return;
+    }
+    if (e.key === "ArrowLeft") {
+      show(currentIndex - 1);
+      return;
+    }
+    if (e.key === "Tab") {
+      const focusable = getFocusable();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  function open(index: number, trigger: HTMLElement) {
+    if (photos.length === 0) return;
+    triggerEl = trigger;
+    show(index);
+    overlay.removeAttribute("inert");
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
+    overlay.removeAttribute("aria-hidden");
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeydown);
+    closeBtn.focus();
+  }
+
+  function close() {
+    overlay.setAttribute("inert", "");
+    overlay.classList.add("hidden");
+    overlay.classList.remove("flex");
+    document.body.style.overflow = "";
+    document.removeEventListener("keydown", handleKeydown);
+    triggerEl?.focus();
+    triggerEl = null;
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-lightbox-trigger]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const index = Number(el.dataset.index ?? "0");
+      open(index, el);
+    });
+  });
+
+  closeBtn.addEventListener("click", close);
+  prevBtn.addEventListener("click", () => show(currentIndex - 1));
+  nextBtn.addEventListener("click", () => show(currentIndex + 1));
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+
+  let touchStartX = 0;
+  overlay.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    },
+    { passive: true }
+  );
+  overlay.addEventListener(
+    "touchend",
+    (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) show(currentIndex + 1);
+        else show(currentIndex - 1);
+      }
+    },
+    { passive: true }
+  );
+</script>

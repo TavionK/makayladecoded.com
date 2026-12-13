@@ -32,3 +32,11 @@ export function formatDatesAndLength(start: Date, end: Date, datesTbd: boolean):
 export function citiesLabel(stops: { city: string }[]): string {
   return stops.map((s) => s.city).join(" · ");
 }
+
+export function routeLabel(stops: { city: string }[]): string {
+  return stops.map((s) => s.city).join(" → ");
+}
+
+export function cityCountLabel(stops: { city: string }[]): string {
+  return `${stops.length} ${stops.length === 1 ? "CITY" : "CITIES"}`;
+}

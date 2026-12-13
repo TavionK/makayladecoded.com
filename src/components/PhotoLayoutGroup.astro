@@ -1,0 +1,109 @@
+---
+import TripCover from "./TripCover.astro";
+
+interface PhotoData {
+  src?: string;
+  alt: string;
+  caption?: string;
+  aspect: "16/9" | "3/2" | "4/5" | "1/1";
+}
+
+interface Item {
+  photo: PhotoData;
+  index: number;
+}
+
+interface Props {
+  layout: "full" | "pair" | "triple" | "mixed";
+  items: Item[];
+}
+
+const { layout, items } = Astro.props;
+
+function triggerLabel(photo: PhotoData) {
+  return `Open photo: ${photo.alt}`;
+}
+---
+
+{
+  layout === "full" && (
+    <div class="grid gap-3">
+      {items.map((item) => (
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-index={item.index}
+          aria-label={triggerLabel(item.photo)}
+          class="focus-ring aspect-video overflow-hidden rounded-2xl"
+        >
+          <TripCover photo={item.photo} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+{
+  layout === "pair" && (
+    <div class="grid grid-cols-2 gap-3">
+      {items.map((item) => (
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-index={item.index}
+          aria-label={triggerLabel(item.photo)}
+          class="focus-ring aspect-[4/5] overflow-hidden rounded-2xl"
+        >
+          <TripCover photo={item.photo} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+{
+  layout === "triple" && (
+    <div class="grid grid-cols-3 gap-3">
+      {items.map((item) => (
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-index={item.index}
+          aria-label={triggerLabel(item.photo)}
+          class="focus-ring aspect-square overflow-hidden rounded-2xl"
+        >
+          <TripCover photo={item.photo} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+{
+  layout === "mixed" && (
+    <div class="grid grid-cols-3 grid-rows-2 gap-3">
+      {items[0] && (
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-index={items[0].index}
+          aria-label={triggerLabel(items[0].photo)}
+          class="focus-ring col-span-2 row-span-2 overflow-hidden rounded-2xl"
+        >
+          <TripCover photo={items[0].photo} />
+        </button>
+      )}
+      {items.slice(1).map((item) => (
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-index={item.index}
+          aria-label={triggerLabel(item.photo)}
+          class="focus-ring aspect-[4/5] overflow-hidden rounded-2xl"
+        >
+          <TripCover photo={item.photo} />
+        </button>
+      ))}
+    </div>
+  )
+}
