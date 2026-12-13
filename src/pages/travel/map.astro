@@ -1,0 +1,150 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import TravelMap from "../../components/TravelMap.astro";
+import { buildPins } from "../../lib/travel-pins";
+
+const allTrips = await getCollection("trips", ({ data }) => !data.draft);
+const pins = buildPins(allTrips);
+
+const years = [...new Set(pins.flatMap((p) => p.entries.map((e) => e.year)))].sort((a, b) => b - a);
+
+const listByYear = years.map((year) => ({
+  year,
+  pins: pins
+    .filter((p) => p.entries.some((e) => e.year === year))
+    .sort((a, b) => a.city.localeCompare(b.city)),
+}));
+---
+
+<Layout
+  title="Travel Map | Makayla Ferrell"
+  description="Every city Makayla Ferrell has visited, plotted on one map."
+  active="travel"
+>
+  <!-- ─── Header ─── -->
+  <section class="px-5 pt-16 pb-10 sm:px-8 md:pt-24">
+    <div class="mx-auto max-w-6xl">
+      <h1 class="text-brand mb-4 font-serif text-4xl leading-[1.1] sm:text-5xl md:text-[3.5rem]">
+        Where I've <span class="text-accent italic">been.</span>
+      </h1>
+      <p class="text-muted max-w-xl font-sans text-base leading-relaxed sm:text-lg">
+        Every pin is a city I've visited. Filter by year, or browse the full list below.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── Year filter pills ─── -->
+  <section aria-label="Filter by year" class="px-5 pb-6 sm:px-8">
+    <div class="mx-auto flex max-w-6xl flex-wrap gap-2">
+      <button
+        type="button"
+        data-year-filter
+        data-year="all"
+        aria-pressed="true"
+        class="focus-ring aria-pressed:bg-accent aria-pressed:border-accent border-line text-brand hover:border-accent rounded-full border px-4 py-1.5 font-mono text-xs font-semibold uppercase transition-colors aria-pressed:text-white"
+      >
+        All
+      </button>
+      {
+        years.map((year) => (
+          <button
+            type="button"
+            data-year-filter
+            data-year={year}
+            aria-pressed="false"
+            class="focus-ring aria-pressed:bg-accent aria-pressed:border-accent border-line text-brand hover:border-accent rounded-full border px-4 py-1.5 font-mono text-xs font-semibold uppercase transition-colors aria-pressed:text-white"
+          >
+            {year}
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ─── Map panel + legend ─── -->
+  <section aria-label="Travel map" class="px-5 pb-16 sm:px-8">
+    <div class="mx-auto max-w-6xl">
+      <TravelMap
+        mode="all"
+        pins={pins}
+        class="border-line h-[420px] w-full overflow-hidden rounded-2xl border sm:h-[520px]"
+      />
+
+      <div class="text-muted mt-5 flex flex-wrap items-center gap-6 font-sans text-sm">
+        <div class="flex items-center gap-2">
+          <span
+            class="bg-accent block h-3 w-3 rounded-full border-2 border-white shadow-sm"
+            aria-hidden="true"></span>
+          City visited
+        </div>
+        <div class="flex items-center gap-2">
+          <span
+            class="bg-brand flex h-5 w-5 items-center justify-center rounded-full border-2 border-white font-mono text-[10px] font-bold text-white shadow-sm"
+            aria-hidden="true"
+          >
+            3
+          </span>
+          Nearby cities, grouped
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Every pin, as a list (works without JS) ─── -->
+  <section aria-labelledby="pin-list-heading" class="bg-band px-5 py-16 sm:px-8 sm:py-20">
+    <div class="mx-auto max-w-6xl">
+      <h2 id="pin-list-heading" class="text-brand mb-10 font-serif text-3xl sm:text-4xl">
+        Every pin, as a list
+      </h2>
+
+      {
+        listByYear.map(({ year, pins: yearPins }) => (
+          <div class="mb-10 last:mb-0">
+            <p class="text-muted mb-4 font-mono text-xs font-bold tracking-widest uppercase">
+              {year}
+            </p>
+            <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {yearPins.map((pin) =>
+                pin.entries
+                  .filter((e) => e.year === year)
+                  .map((entry) => (
+                    <li>
+                      <a
+                        href={`/travel/${entry.tripSlug}#${entry.cityId}`}
+                        class="focus-ring group border-line bg-surface flex items-center justify-between gap-3 rounded-xl border px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                      >
+                        <span>
+                          <span class="text-brand group-hover:text-accent block font-sans text-sm font-semibold transition-colors">
+                            {pin.city}, {pin.country}
+                          </span>
+                          <span class="text-muted block font-mono text-xs">{entry.tripTitle}</span>
+                        </span>
+                        <span aria-hidden="true" class="text-accent">
+                          →
+                        </span>
+                      </a>
+                    </li>
+                  ))
+              )}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <script>
+    const mapEl = document.querySelector<HTMLElement>("[data-travel-map]");
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-year-filter]");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        const yearAttr = btn.dataset.year;
+        const year = yearAttr === "all" ? null : Number(yearAttr);
+        mapEl?.dispatchEvent(new CustomEvent("travelmap:filter-year", { detail: { year } }));
+      });
+    });
+  </script>
+</Layout>
