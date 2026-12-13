@@ -10,9 +10,12 @@
   --color-accent: #6a4c93;
   --color-accent-deep: #573c7e;
   --color-tint: #efe8f8;
+  --color-tint-2: #e9ddf7;
   --color-band: #f3ecf8;
   --color-blush: #f4d7e2;
   --color-periwinkle: #e7e4f7;
+  --color-photo: #e7e0ee;
+  --color-photo-hero: #4a3d5c;
 
   /* Fonts */
   --font-sans: "Hanken Grotesk", system-ui, sans-serif;

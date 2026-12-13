@@ -1,0 +1,43 @@
+---
+import { Image as ImageIcon } from "@lucide/astro";
+
+interface Props {
+  aspect?: "16/9" | "3/2" | "4/5" | "1/1";
+  label: string;
+  tone?: "default" | "hero";
+  class?: string;
+}
+
+const { aspect = "3/2", label, tone = "default", class: className } = Astro.props;
+
+const aspectClass = {
+  "16/9": "aspect-video",
+  "3/2": "aspect-[3/2]",
+  "4/5": "aspect-[4/5]",
+  "1/1": "aspect-square",
+}[aspect];
+---
+
+<div
+  class:list={[
+    "relative flex w-full flex-col items-center justify-center gap-2 overflow-hidden",
+    aspectClass,
+    tone === "hero" ? "bg-photo-hero" : "bg-photo",
+    className,
+  ]}
+>
+  <ImageIcon
+    size={28}
+    stroke-width={1.5}
+    aria-hidden="true"
+    class:list={[tone === "hero" ? "text-white/40" : "text-brand/30"]}
+  />
+  <p
+    class:list={[
+      "px-3 text-center font-mono text-[11px] tracking-wide uppercase",
+      tone === "hero" ? "text-white/50" : "text-brand/40",
+    ]}
+  >
+    {label}
+  </p>
+</div>
