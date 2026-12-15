@@ -115,36 +115,6 @@ function flagBoxStyle(placement: FlagPlacement | null): {
         ))
       }
     </div>
-
-    <div
-      class="text-muted mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 px-1.5 font-sans text-sm"
-    >
-      <span class="inline-flex items-center gap-2">
-        <span class="inline-flex gap-[3px]" aria-hidden="true">
-          <span class="h-[7px] w-[7px] rounded-full" style="background:#6A4C93"></span>
-          <span class="h-[7px] w-[7px] rounded-full" style="background:#3B2560"></span>
-          <span class="h-[7px] w-[7px] rounded-full" style="background:#9A7BCB"></span>
-        </span>
-        Countries I've visited
-      </span>
-      <span class="inline-flex items-center gap-2">
-        <span
-          class="bg-accent inline-block h-3.5 w-3.5 rounded-full border-2 border-white"
-          style="box-shadow: 0 1px 4px rgba(45,36,56,.45)"
-          aria-hidden="true"></span>
-        One pin per country
-      </span>
-      <span class="inline-flex items-center gap-2" data-legend-region>
-        <span
-          class="bg-brand inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] text-white"
-          aria-hidden="true"
-        >
-          13
-        </span>
-        Region: click to zoom in
-      </span>
-      <span class="sm:ml-auto">Click a flag to open that trip</span>
-    </div>
   </div>
 </div>
 
@@ -259,14 +229,9 @@ function flagBoxStyle(placement: FlagPlacement | null): {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-id]"));
     const views = Array.from(root.querySelectorAll<HTMLElement>("[data-view-id]"));
     const panel = root.querySelector<HTMLElement>("[data-panel]");
-    const legendRegion = root.querySelector<HTMLElement>("[data-legend-region]");
 
     function currentView(): HTMLElement | undefined {
       return views.find((v) => !v.hidden);
-    }
-
-    function updateLegend(viewId: string) {
-      if (legendRegion) legendRegion.style.display = viewId === "world" ? "" : "none";
     }
 
     function switchTab(viewId: string, pushHash = true) {
@@ -275,7 +240,6 @@ function flagBoxStyle(placement: FlagPlacement | null): {
       if (!target || target === current) return;
 
       tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tabId === viewId)));
-      updateLegend(viewId);
 
       const applyAspect = () => {
         const aspect = target.dataset.aspect;
@@ -339,8 +303,6 @@ function flagBoxStyle(placement: FlagPlacement | null): {
     const initialHash = window.location.hash.replace("#", "");
     if (initialHash && views.some((v) => v.dataset.viewId === initialHash)) {
       switchTab(initialHash, false);
-    } else {
-      updateLegend("world");
     }
   });
 </script>
