@@ -81,6 +81,11 @@ export function buildDotGrid(params: DotGridParams): Dot[] {
   const cached = readCache<Dot[]>(key);
   if (cached) return cached;
 
+  const start = Date.now();
+  console.log(
+    `[dot-map] building a ${params.resolution} dot grid (no cache yet, this can take a while)…`
+  );
+
   const land = getLandFeature(params.resolution);
   const { minLng, maxLng, minLat, maxLat, latStepDeg, correctForLatitude } = params;
   const midLat = (minLat + maxLat) / 2;
@@ -100,6 +105,7 @@ export function buildDotGrid(params: DotGridParams): Dot[] {
     }
   }
 
+  console.log(`[dot-map] grid done in ${((Date.now() - start) / 1000).toFixed(1)}s`);
   writeCache(key, dots);
   return dots;
 }

@@ -423,10 +423,25 @@ export function buildCountryMapData(trips: CollectionEntry<"trips">[]): CountryM
 
     const visitedForView = view.region ? visited.filter((c) => c.region === view.region) : visited;
 
-    const raw =
-      cached ??
-      buildRawView(view, visitedForView, geomIndexBySlug, countryFeatures.features, land, tone);
-    if (!cached) writeCache(key, raw);
+    let raw = cached;
+    if (!raw) {
+      const start = Date.now();
+      console.log(
+        `[country-map] building "${view.id}" view (no cache yet, this can take a while)…`
+      );
+      raw = buildRawView(
+        view,
+        visitedForView,
+        geomIndexBySlug,
+        countryFeatures.features,
+        land,
+        tone
+      );
+      console.log(
+        `[country-map] "${view.id}" view done in ${((Date.now() - start) / 1000).toFixed(1)}s`
+      );
+      writeCache(key, raw);
+    }
 
     const placementInputs: PlacementInput[] = raw.pins
       .filter(
