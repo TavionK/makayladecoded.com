@@ -18,17 +18,19 @@ const trips = defineCollection({
     datesTbd: z.boolean().default(false),
     hook: z.string().optional(),
     cover: photo,
-    stops: z.array(
-      z.object({
-        city: z.string(),
-        country: z.string(),
-        lat: z.number(),
-        lng: z.number(),
-        stayed: z.string().optional(),
-        body: z.string().optional(),
-        photos: z.array(photo).default([]),
-      })
-    ),
+    stops: z
+      .array(
+        z.object({
+          city: z.string(),
+          country: z.string(),
+          lat: z.number(),
+          lng: z.number(),
+          stayed: z.string().optional(),
+          body: z.string().optional(),
+          photos: z.array(photo).default([]),
+        })
+      )
+      .default([]),
     placeholder: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
