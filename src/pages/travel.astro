@@ -2,18 +2,19 @@
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import TripCover from "../components/TripCover.astro";
-import TravelMap from "../components/TravelMap.astro";
-import { formatDatesAndLength, citiesLabel } from "../lib/trip-format";
-import { buildPins } from "../lib/travel-pins";
+import DotMapExplorer from "../components/DotMapExplorer.astro";
+import { formatDatesAndLength } from "../lib/trip-format";
+import { buildTravelMapData, buildPins } from "../lib/travel-map-data";
+import { slugify } from "../lib/slugify";
 
 const allTrips = (await getCollection("trips", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.start.getTime() - a.data.start.getTime()
 );
 
-const newestTrip = allTrips[0];
-
 const countryCount = new Set(allTrips.flatMap((t) => t.data.stops.map((s) => s.country))).size;
 const tripCount = allTrips.length;
+const pins = buildPins(allTrips);
+const cityCount = pins.length;
 
 const years = [...new Set(allTrips.map((t) => t.data.start.getUTCFullYear()))].sort(
   (a, b) => b - a
@@ -23,7 +24,7 @@ const tripsByYear = years.map((year) => ({
   trips: allTrips.filter((t) => t.data.start.getUTCFullYear() === year),
 }));
 
-const pins = buildPins(allTrips);
+const mapData = buildTravelMapData(allTrips);
 ---
 
 <Layout
@@ -31,160 +32,197 @@ const pins = buildPins(allTrips);
   description="Trips, cities and stories from Makayla Ferrell's travels around the world."
   active="travel"
 >
-  <!-- ─── Hero ─── -->
-  <section aria-labelledby="travel-hero-heading" class="px-5 pt-16 pb-12 sm:px-8 md:pt-24">
+  <!-- ─── Heading ─── -->
+  <section aria-labelledby="travel-hero-heading" class="px-5 pt-16 pb-10 sm:px-8 md:pt-24">
     <div class="mx-auto max-w-6xl">
-      <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <!-- Text column -->
-        <div class="max-w-xl">
-          <div
-            class="border-line bg-surface text-muted mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs shadow-sm"
-          >
-            $ ls ~/travel
-          </div>
+      <div
+        class="border-line bg-surface text-muted mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs shadow-sm"
+      >
+        $ ls ~/travel
+      </div>
 
-          <h1
-            id="travel-hero-heading"
-            class="text-brand mb-4 font-serif text-4xl leading-[1.1] sm:text-5xl md:text-[3.5rem]"
-          >
-            Travel, <span class="text-accent italic">decoded.</span>
-          </h1>
+      <h1
+        id="travel-hero-heading"
+        class="text-brand mb-4 font-serif text-4xl leading-[1.1] sm:text-5xl md:text-[3.5rem]"
+      >
+        Where I've <span class="text-accent italic">been.</span>
+      </h1>
 
-          <p class="text-muted font-sans text-base leading-relaxed sm:text-lg">
-            Every trip I've taken, mapped, dated, and written down one city at a time.
-          </p>
+      <p class="text-muted mb-8 max-w-xl font-sans text-base leading-relaxed sm:text-lg">
+        Every trip I've taken, mapped, dated, and written down one city at a time.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-10 gap-y-3">
+        <div>
+          <span class="text-accent font-serif text-3xl">{countryCount}</span>
+          <span class="text-muted ml-1.5 font-sans">
+            {countryCount === 1 ? "country" : "countries"}
+          </span>
         </div>
-
-        <!-- Hero cover column -->
-        {
-          newestTrip && (
-            <div class="h-[320px] overflow-hidden rounded-3xl sm:h-[420px] lg:h-[540px]">
-              <TripCover photo={newestTrip.data.cover} tone="hero" loading="eager" />
-            </div>
-          )
-        }
+        <div>
+          <span class="text-accent font-serif text-3xl">{tripCount}</span>
+          <span class="text-muted ml-1.5 font-sans">{tripCount === 1 ? "trip" : "trips"}</span>
+        </div>
+        <div>
+          <span class="text-accent font-serif text-3xl">{cityCount}</span>
+          <span class="text-muted ml-1.5 font-sans">{cityCount === 1 ? "city" : "cities"}</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ─── Stats strip ─── -->
-  <section aria-label="Travel stats" class="px-5 pb-16 sm:px-8">
-    <div
-      class="border-line bg-surface mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-4 rounded-2xl border px-6 py-5 shadow-sm sm:px-8"
-    >
-      <div>
-        <p class="text-brand font-serif text-3xl">{countryCount}</p>
-        <p class="text-muted font-mono text-xs tracking-wide uppercase">
-          {countryCount === 1 ? "Country" : "Countries"}
-        </p>
-      </div>
-      <div class="bg-line hidden h-10 w-px sm:block" aria-hidden="true"></div>
-      <div>
-        <p class="text-brand font-serif text-3xl">{tripCount}</p>
-        <p class="text-muted font-mono text-xs tracking-wide uppercase">
-          {tripCount === 1 ? "Trip" : "Trips"}
-        </p>
-      </div>
-      <a
-        href="/travel/map"
-        class="focus-ring text-accent hover:text-accent-deep ml-auto inline-flex items-center gap-1.5 font-sans text-sm font-semibold transition-colors"
+  <!-- ─── Year filter pills ─── -->
+  <section aria-label="Filter by year" class="px-5 pb-5 sm:px-8">
+    <div class="mx-auto flex max-w-6xl flex-wrap gap-2">
+      <button
+        type="button"
+        data-year-filter
+        data-year="all"
+        aria-pressed="true"
+        class="focus-ring aria-pressed:bg-accent aria-pressed:border-accent border-line text-brand hover:border-accent min-h-11 rounded-full border bg-white px-[18px] py-2 font-sans text-sm font-semibold transition-colors aria-pressed:text-white"
       >
-        Explore the map <span aria-hidden="true">→</span>
-      </a>
+        All trips
+      </button>
+      {
+        years.map((year) => (
+          <button
+            type="button"
+            data-year-filter
+            data-year={year}
+            aria-pressed="false"
+            class="focus-ring aria-pressed:bg-accent aria-pressed:border-accent border-line text-brand hover:border-accent min-h-11 rounded-full border bg-white px-[18px] py-2 font-sans text-sm font-semibold transition-colors aria-pressed:text-white"
+          >
+            {year}
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ─── Dotted map ─── -->
+  <section aria-label="Travel map" class="px-5 pb-16 sm:px-8">
+    <div class="mx-auto max-w-6xl">
+      <DotMapExplorer mapData={mapData} />
     </div>
   </section>
 
   <!-- ─── Timeline ─── -->
-  <section
-    aria-labelledby="timeline-heading"
-    data-travel-page
-    class="px-5 pb-24 sm:px-8 lg:pb-[45vh]"
-  >
+  <section aria-labelledby="timeline-heading" data-travel-page class="px-5 pb-24 sm:px-8">
     <h2 id="timeline-heading" class="sr-only">Trips by year</h2>
 
-    <!-- Mobile/tablet map button -->
-    <div class="mx-auto mb-8 max-w-4xl lg:hidden">
-      <a
-        href="/travel/map"
-        class="focus-ring border-line bg-surface text-brand hover:border-accent hover:text-accent inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 font-sans text-sm font-semibold shadow-sm transition-colors"
-      >
-        View map <span aria-hidden="true">→</span>
-      </a>
-    </div>
+    <div class="mx-auto max-w-4xl">
+      {
+        tripsByYear.map(({ year, trips }) => (
+          <div class="mb-16 last:mb-0" data-year-group data-year={year}>
+            <div class="mb-8 flex items-baseline gap-4">
+              <h3 class="text-brand font-serif text-5xl sm:text-6xl">{year}</h3>
+              <div class="bg-line h-px flex-1" aria-hidden="true" />
+            </div>
 
-    <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-16">
-      <div class="max-w-4xl">
-        {
-          tripsByYear.map(({ year, trips }) => (
-            <div class="mb-16 last:mb-0">
-              <p class="text-brand mb-8 font-serif text-5xl sm:text-6xl">{year}</p>
+            <ol class="m-0 list-none p-0">
+              {trips.map((trip, i) => (
+                <li class="relative grid grid-cols-[1.5rem_1fr] gap-x-6 sm:grid-cols-[2rem_1fr]">
+                  <div class="relative flex justify-center">
+                    <span
+                      aria-hidden="true"
+                      class:list={[
+                        "bg-line absolute top-3 left-1/2 w-px -translate-x-1/2",
+                        i === trips.length - 1 ? "h-0" : "h-full",
+                      ]}
+                    />
+                    <span
+                      aria-hidden="true"
+                      class="bg-accent relative top-3 h-2.5 w-2.5 shrink-0 rounded-full"
+                    />
+                  </div>
 
-              <ol class="m-0 list-none p-0">
-                {trips.map((trip, i) => (
-                  <li class="relative grid grid-cols-[1.5rem_1fr] gap-x-6 sm:grid-cols-[2rem_1fr]">
-                    {/* Line + dot column */}
-                    <div class="relative flex justify-center">
-                      <span
-                        aria-hidden="true"
-                        class:list={[
-                          "bg-line absolute top-3 left-1/2 w-px -translate-x-1/2",
-                          i === trips.length - 1 ? "h-0" : "h-full",
-                        ]}
-                      />
-                      <span
-                        aria-hidden="true"
-                        class="bg-accent relative top-3 h-2.5 w-2.5 shrink-0 rounded-full"
-                      />
-                    </div>
-
-                    {/* Card column */}
-                    <div class="pb-10">
+                  <div class="pb-10">
+                    <div
+                      data-timeline-card
+                      data-trip-id={trip.id}
+                      class="border-line bg-surface grid gap-5 rounded-2xl border p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:grid-cols-[14rem_1fr] sm:p-5"
+                    >
                       <a
                         href={`/travel/${trip.id}`}
-                        data-timeline-card
-                        data-trip-id={trip.id}
-                        class="focus-ring group border-line bg-surface grid gap-5 rounded-2xl border p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:grid-cols-[14rem_1fr] sm:p-5"
+                        class="focus-ring block aspect-[3/2] overflow-hidden rounded-xl"
                       >
-                        <div class="aspect-[3/2] overflow-hidden rounded-xl">
-                          <TripCover photo={trip.data.cover} />
-                        </div>
-
-                        <div class="flex flex-col justify-center gap-2">
-                          <p class="text-accent font-mono text-xs font-bold tracking-widest uppercase">
-                            {formatDatesAndLength(
-                              trip.data.start,
-                              trip.data.end,
-                              trip.data.datesTbd
-                            )}
-                          </p>
-                          <h3 class="text-brand font-serif text-xl leading-snug sm:text-2xl">
-                            {trip.data.title}
-                          </h3>
-                          <p class="text-muted font-sans text-sm leading-relaxed">
-                            {citiesLabel(trip.data.stops)}
-                          </p>
-                          <span class="text-accent group-hover:text-accent-deep mt-1 font-sans text-sm font-semibold transition-colors">
-                            Read the story <span aria-hidden="true">→</span>
-                          </span>
-                        </div>
+                        <TripCover photo={trip.data.cover} />
                       </a>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))
-        }
-      </div>
 
-      <!-- Sticky side map (desktop) -->
-      <div class="sticky top-24 hidden lg:block">
-        <TravelMap
-          mode="timeline"
-          pins={pins}
-          class="border-line h-[480px] w-full overflow-hidden rounded-2xl border"
-        />
-      </div>
+                      <div class="flex flex-col justify-center gap-2">
+                        <p class="text-accent font-mono text-xs font-bold tracking-widest uppercase">
+                          {formatDatesAndLength(trip.data.start, trip.data.end, trip.data.datesTbd)}
+                        </p>
+                        <a href={`/travel/${trip.id}`} class="focus-ring">
+                          <h4 class="text-brand hover:text-accent font-serif text-xl leading-snug transition-colors sm:text-2xl">
+                            {trip.data.title}
+                          </h4>
+                        </a>
+                        <p class="text-muted font-sans text-sm leading-relaxed">
+                          {trip.data.stops.map((stop, si) => (
+                            <>
+                              {si > 0 && " · "}
+                              <a
+                                href={`/travel/${trip.id}#${slugify(stop.city)}`}
+                                class="focus-ring hover:text-accent underline-offset-2 hover:underline"
+                              >
+                                {stop.city}
+                              </a>
+                            </>
+                          ))}
+                        </p>
+                        <a
+                          href={`/travel/${trip.id}`}
+                          class="focus-ring text-accent hover:text-accent-deep mt-1 font-sans text-sm font-semibold transition-colors"
+                        >
+                          Read the story <span aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
     </div>
   </section>
+
+  <script>
+    const yearButtons = document.querySelectorAll<HTMLButtonElement>("[data-year-filter]");
+    const yearGroups = document.querySelectorAll<HTMLElement>("[data-year-group]");
+    const timelineCards = document.querySelectorAll<HTMLElement>("[data-timeline-card]");
+
+    yearButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        yearButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        const yearAttr = btn.dataset.year;
+        const year = yearAttr === "all" ? null : Number(yearAttr);
+
+        yearGroups.forEach((group) => {
+          const groupYear = Number(group.dataset.year);
+          group.hidden = year !== null && groupYear !== year;
+        });
+
+        document.dispatchEvent(new CustomEvent("travel:filter-year", { detail: { year } }));
+      });
+    });
+
+    timelineCards.forEach((card) => {
+      const tripId = card.dataset.tripId || null;
+      const highlight = () =>
+        document.dispatchEvent(
+          new CustomEvent("travel:highlight-trip", { detail: { tripSlug: tripId } })
+        );
+      const unhighlight = () =>
+        document.dispatchEvent(
+          new CustomEvent("travel:highlight-trip", { detail: { tripSlug: null } })
+        );
+      card.addEventListener("mouseenter", highlight);
+      card.addEventListener("mouseleave", unhighlight);
+      card.addEventListener("focusin", highlight);
+      card.addEventListener("focusout", unhighlight);
+    });
+  </script>
 </Layout>

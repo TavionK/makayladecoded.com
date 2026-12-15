@@ -1,0 +1,95 @@
+---
+import { buildDotGrid, dotsToSvgMarkup, padBounds, project } from "../lib/dot-map";
+import { slugify } from "../lib/slugify";
+
+interface Stop {
+  city: string;
+  country: string;
+  lat: number;
+  lng: number;
+}
+
+interface Props {
+  stops: Stop[];
+  class?: string;
+}
+
+const { stops, class: className } = Astro.props;
+
+const SCALE_PX_PER_DEGREE = 4;
+const DOT_FILL = "#DCD0EB";
+
+const bounds = padBounds(stops, 0.3, 1.5);
+const width = (bounds.maxLng - bounds.minLng) * SCALE_PX_PER_DEGREE;
+const height = (bounds.maxLat - bounds.minLat) * SCALE_PX_PER_DEGREE;
+
+const midLat = (bounds.minLat + bounds.maxLat) / 2;
+const cos = Math.max(Math.cos((midLat * Math.PI) / 180), 0.15);
+const lngSpan = bounds.maxLng - bounds.minLng;
+const latStepDeg = (lngSpan * cos) / 50; // ~50 dots across
+
+const dots = buildDotGrid({ ...bounds, resolution: "50m", latStepDeg, correctForLatitude: true });
+const spacingPx = latStepDeg * SCALE_PX_PER_DEGREE;
+const dotsSvg = dotsToSvgMarkup(dots, width, height, DOT_FILL, spacingPx);
+
+const positioned = stops.map((s) => ({ ...s, ...project(s.lng, s.lat, bounds) }));
+const points = positioned
+  .map((p) => `${(p.xFrac * width).toFixed(1)},${(p.yFrac * height).toFixed(1)}`)
+  .join(" ");
+
+function pct(n: number): string {
+  return (n * 100).toFixed(3);
+}
+---
+
+<div class:list={["border-line bg-surface rounded-2xl border p-[18px]", className]}>
+  <div
+    class="bg-bg relative w-full overflow-hidden rounded-xl"
+    style={`aspect-ratio: ${width} / ${height}`}
+  >
+    <div class="absolute inset-0" set:html={dotsSvg} />
+
+    {
+      positioned.length > 1 && (
+        <svg
+          class="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox={`0 0 ${width} ${height}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline
+            points={points}
+            fill="none"
+            stroke="#6A4C93"
+            stroke-width="2"
+            stroke-dasharray="6 5"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+      )
+    }
+
+    {
+      positioned.map((stop, i) => (
+        <>
+          <a
+            href={`#${slugify(stop.city)}`}
+            class="focus-ring absolute flex items-center justify-center rounded-full border-[3px] border-white font-mono text-[13px] font-bold text-white no-underline"
+            style={`left:${pct(stop.xFrac)}%;top:${pct(stop.yFrac)}%;transform:translate(-50%,-50%);width:28px;height:28px;background:#6A4C93`}
+            aria-label={`Stop ${i + 1}: ${stop.city}, ${stop.country}`}
+          >
+            {i + 1}
+          </a>
+          <span
+            class="text-brand pointer-events-none absolute text-[13px] font-semibold whitespace-nowrap"
+            style={`left:${pct(stop.xFrac)}%;top:${pct(stop.yFrac)}%;transform:translate(calc(18px + 4px), -50%)`}
+            aria-hidden="true"
+          >
+            {stop.city}
+          </span>
+        </>
+      ))
+    }
+  </div>
+  <p class="text-muted mt-2.5 px-1 font-sans text-[13px]">Tap a stop to jump to it.</p>
+</div>

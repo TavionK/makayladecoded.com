@@ -4,7 +4,7 @@ import Layout from "../../layouts/Layout.astro";
 import TripCover from "../../components/TripCover.astro";
 import PhotoLayoutGroup from "../../components/PhotoLayoutGroup.astro";
 import Lightbox from "../../components/Lightbox.astro";
-import TravelMap from "../../components/TravelMap.astro";
+import DotRouteMap from "../../components/DotRouteMap.astro";
 import { slugify } from "../../lib/slugify";
 import {
   formatDatesAndLength,
@@ -141,15 +141,8 @@ const description = trip.data.datesTbd
         </ol>
       </div>
 
-      <TravelMap
-        mode="route"
-        routeStops={trip.data.stops.map(({ city, country, lat, lng }) => ({
-          city,
-          country,
-          lat,
-          lng,
-        }))}
-        class="border-line aspect-square overflow-hidden rounded-2xl border lg:aspect-auto lg:h-full lg:min-h-[22rem]"
+      <DotRouteMap
+        stops={trip.data.stops.map(({ city, country, lat, lng }) => ({ city, country, lat, lng }))}
       />
     </div>
   </section>
