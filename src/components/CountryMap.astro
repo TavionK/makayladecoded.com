@@ -1,0 +1,346 @@
+---
+import type { CountryMapData, FlagPlacement } from "../lib/country-map-data";
+import { REGION_FLAG_FILL } from "../lib/country-map-data";
+
+interface Props {
+  data: CountryMapData;
+  class?: string;
+}
+
+const { data, class: className } = Astro.props;
+
+function pct(n: number): string {
+  return n.toFixed(2);
+}
+
+function flagBoxStyle(placement: FlagPlacement | null): {
+  stemStyle: string;
+  flagPosStyle: string;
+  fallback: boolean;
+} {
+  const p = placement ?? { dir: "ur" as const, stem: 66 };
+  const fallback = placement === null;
+  const up = p.dir === "ur" || p.dir === "ul";
+  const rightAnchored = p.dir === "ul" || p.dir === "dl";
+
+  const stemStyle = up
+    ? `position:absolute;width:1.5px;background:#2D2438;left:-0.75px;bottom:0;height:${p.stem}px`
+    : `position:absolute;width:1.5px;background:#2D2438;left:-0.75px;top:0;height:${p.stem}px`;
+
+  const vertProp = up ? `bottom:${p.stem}px` : `top:${p.stem}px`;
+  const flagPosStyle = rightAnchored
+    ? `right:-0.75px;${vertProp};padding:5px 8px 5px 16px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,7px 50%)`
+    : `left:-0.75px;${vertProp};padding:5px 16px 5px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%)`;
+
+  return { stemStyle, flagPosStyle, fallback };
+}
+---
+
+<div class:list={["flex flex-col gap-5", className]} data-country-map>
+  <div
+    role="group"
+    aria-label="Map view"
+    class="border-line inline-flex gap-1 self-end rounded-full border bg-white p-1 font-sans text-sm font-semibold"
+  >
+    {
+      data.views.map((v, i) => (
+        <button
+          type="button"
+          data-tab-id={v.id}
+          aria-pressed={i === 0 ? "true" : "false"}
+          class="dmx2-tab min-h-10 rounded-full px-[18px] py-2"
+        >
+          {v.tabLabel}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="border-line bg-surface rounded-[24px] border p-5">
+    <div
+      class="dmx2-panel bg-bg relative w-full overflow-hidden rounded-[14px]"
+      style={`aspect-ratio: ${data.views[0].width} / ${data.views[0].height}`}
+      data-panel
+    >
+      {
+        data.views.map((v, i) => (
+          <div
+            class="absolute inset-0"
+            data-view-id={v.id}
+            data-aspect={`${v.width}/${v.height}`}
+            hidden={i !== 0}
+          >
+            <div class="absolute inset-0" set:html={v.dotsSvg} />
+
+            {v.pins.map((p) => {
+              const box = flagBoxStyle(p.placement);
+              const fill = p.isRegionTab ? REGION_FLAG_FILL : "#6A4C93";
+              return (
+                <span class="dmx2-marker">
+                  <span
+                    class="dmx2-pin"
+                    aria-hidden="true"
+                    tabindex="-1"
+                    style={`left:${pct(p.xPct)}%;top:${pct(p.yPct)}%;background:${fill}`}
+                  />
+                  <span
+                    class="dmx2-flag-wrap"
+                    data-fallback={box.fallback ? "true" : "false"}
+                    style={`left:${pct(p.xPct)}%;top:${pct(p.yPct)}%`}
+                  >
+                    <span class="dmx2-stem" style={box.stemStyle} aria-hidden="true" />
+                    {p.isRegionTab ? (
+                      <button
+                        type="button"
+                        class="dmx2-flag focus-ring-white"
+                        data-region-target={p.targetView}
+                        style={`${box.flagPosStyle};background:${fill}`}
+                      >
+                        {p.label}
+                      </button>
+                    ) : (
+                      <a
+                        href={p.href}
+                        class="dmx2-flag focus-ring-white"
+                        style={`${box.flagPosStyle};background:${fill}`}
+                      >
+                        {p.label}
+                      </a>
+                    )}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        ))
+      }
+    </div>
+
+    <div
+      class="text-muted mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 px-1.5 font-sans text-sm"
+    >
+      <span class="inline-flex items-center gap-2">
+        <span class="inline-flex gap-[3px]" aria-hidden="true">
+          <span class="h-[7px] w-[7px] rounded-full" style="background:#6A4C93"></span>
+          <span class="h-[7px] w-[7px] rounded-full" style="background:#3B2560"></span>
+          <span class="h-[7px] w-[7px] rounded-full" style="background:#9A7BCB"></span>
+        </span>
+        Countries I've visited
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span
+          class="bg-accent inline-block h-3.5 w-3.5 rounded-full border-2 border-white"
+          style="box-shadow: 0 1px 4px rgba(45,36,56,.45)"
+          aria-hidden="true"></span>
+        One pin per country
+      </span>
+      <span class="inline-flex items-center gap-2" data-legend-region>
+        <span
+          class="bg-brand inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] text-white"
+          aria-hidden="true"
+        >
+          13
+        </span>
+        Region: click to zoom in
+      </span>
+      <span class="sm:ml-auto">Click a flag to open that trip</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dmx2-tab {
+    background: transparent;
+    color: #2d2438;
+    cursor: pointer;
+    border: 0;
+    font: inherit;
+    transition: background-color 0.15s ease;
+  }
+  .dmx2-tab[aria-pressed="true"] {
+    background: #6a4c93;
+    color: #ffffff;
+  }
+
+  .dmx2-pin {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-sizing: border-box;
+    box-shadow: 0 1px 4px rgba(45, 36, 56, 0.45);
+    transition: transform 0.15s ease;
+    cursor: pointer;
+  }
+
+  .dmx2-flag-wrap {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .dmx2-flag {
+    display: inline-block;
+    position: absolute;
+    color: #ffffff;
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(45, 36, 56, 0.18);
+    text-decoration: none;
+    cursor: pointer;
+    border: 0;
+    transition: background-color 0.15s ease;
+  }
+  .dmx2-flag-wrap[data-fallback="true"] .dmx2-flag,
+  .dmx2-flag-wrap[data-fallback="true"] .dmx2-stem {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .dmx2-marker:hover .dmx2-flag-wrap[data-fallback="true"] .dmx2-flag,
+  .dmx2-marker:hover .dmx2-flag-wrap[data-fallback="true"] .dmx2-stem,
+  .dmx2-marker:focus-within .dmx2-flag-wrap[data-fallback="true"] .dmx2-flag,
+  .dmx2-marker:focus-within .dmx2-flag-wrap[data-fallback="true"] .dmx2-stem {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .dmx2-marker:hover .dmx2-flag,
+  .dmx2-marker:focus-within .dmx2-flag {
+    background: #2d2438 !important;
+  }
+  .dmx2-marker:hover .dmx2-pin,
+  .dmx2-marker:focus-within .dmx2-pin {
+    transform: scale(1.3);
+  }
+
+  [data-panel] {
+    transition: aspect-ratio 0.25s ease;
+  }
+  [data-view-id] {
+    transition: opacity 0.25s ease;
+  }
+
+  @media (max-width: 767px) {
+    .dmx2-flag-wrap:not([data-fallback="true"]) .dmx2-flag,
+    .dmx2-flag-wrap:not([data-fallback="true"]) .dmx2-stem {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .dmx2-marker.is-revealed .dmx2-flag,
+    .dmx2-marker.is-revealed .dmx2-stem {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-panel],
+    [data-view-id],
+    .dmx2-pin,
+    .dmx2-flag {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mobileQuery = window.matchMedia("(max-width: 767px)");
+
+  document.querySelectorAll<HTMLElement>("[data-country-map]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-id]"));
+    const views = Array.from(root.querySelectorAll<HTMLElement>("[data-view-id]"));
+    const panel = root.querySelector<HTMLElement>("[data-panel]");
+    const legendRegion = root.querySelector<HTMLElement>("[data-legend-region]");
+
+    function currentView(): HTMLElement | undefined {
+      return views.find((v) => !v.hidden);
+    }
+
+    function updateLegend(viewId: string) {
+      if (legendRegion) legendRegion.style.display = viewId === "world" ? "" : "none";
+    }
+
+    function switchTab(viewId: string, pushHash = true) {
+      const target = views.find((v) => v.dataset.viewId === viewId);
+      const current = currentView();
+      if (!target || target === current) return;
+
+      tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tabId === viewId)));
+      updateLegend(viewId);
+
+      const applyAspect = () => {
+        const aspect = target.dataset.aspect;
+        if (panel && aspect) panel.style.aspectRatio = aspect.replace("/", " / ");
+      };
+
+      if (reduceMotion || !current) {
+        views.forEach((v) => (v.hidden = v !== target));
+        applyAspect();
+      } else {
+        current.style.opacity = "0";
+        applyAspect();
+        window.setTimeout(() => {
+          current.hidden = true;
+          current.style.opacity = "";
+          target.hidden = false;
+          target.style.opacity = "0";
+          requestAnimationFrame(() => {
+            target.style.opacity = "1";
+            window.setTimeout(() => {
+              target.style.opacity = "";
+            }, 260);
+          });
+        }, 250);
+      }
+
+      if (pushHash) history.replaceState(null, "", `#${viewId}`);
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => switchTab(tab.dataset.tabId || "world"));
+    });
+
+    root.querySelectorAll<HTMLButtonElement>("[data-region-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.regionTarget;
+        if (target) switchTab(target);
+      });
+    });
+
+    // Mobile: tap a country pin to reveal its flag; a second tap on the flag opens it.
+    root.querySelectorAll<HTMLElement>(".dmx2-marker").forEach((marker) => {
+      const pin = marker.querySelector<HTMLElement>(".dmx2-pin");
+      const regionBtn = marker.querySelector<HTMLButtonElement>("[data-region-target]");
+      if (!pin) return;
+
+      pin.addEventListener("click", () => {
+        if (regionBtn) {
+          regionBtn.click();
+          return;
+        }
+        if (!mobileQuery.matches) return;
+        const alreadyRevealed = marker.classList.contains("is-revealed");
+        root
+          .querySelectorAll(".dmx2-marker.is-revealed")
+          .forEach((m) => m.classList.remove("is-revealed"));
+        if (!alreadyRevealed) marker.classList.add("is-revealed");
+      });
+    });
+
+    const initialHash = window.location.hash.replace("#", "");
+    if (initialHash && views.some((v) => v.dataset.viewId === initialHash)) {
+      switchTab(initialHash, false);
+    } else {
+      updateLegend("world");
+    }
+  });
+</script>
