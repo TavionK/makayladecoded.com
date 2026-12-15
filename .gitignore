@@ -16,3 +16,5 @@ node_modules/
 # Local
 implement/
 TravelNotes/
+travel-mockup/
+.cache/
