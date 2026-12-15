@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import CountryMap from "../components/CountryMap.astro";
+import CountryMapTabs from "../components/CountryMapTabs.astro";
 import TimelineTripCard from "../components/TimelineTripCard.astro";
 import { buildCountryMapData } from "../lib/country-map-data";
 
@@ -39,12 +40,16 @@ const mapData = buildCountryMapData(allTrips);
         $ ls ~/travel
       </div>
 
-      <h1
-        id="travel-hero-heading"
-        class="text-brand font-serif text-4xl leading-[1.1] sm:text-5xl md:text-[3.5rem]"
-      >
-        Where I've <span class="text-accent italic">been.</span>
-      </h1>
+      <div class="flex flex-wrap items-end justify-between gap-5">
+        <h1
+          id="travel-hero-heading"
+          class="text-brand font-serif text-4xl leading-[1.1] sm:text-5xl md:text-[3.5rem]"
+        >
+          Where I've <span class="text-accent italic">been.</span>
+        </h1>
+
+        <CountryMapTabs data={mapData} />
+      </div>
     </div>
   </section>
 

@@ -12,7 +12,16 @@ const TONES = ["#6A4C93", "#3B2560", "#9A7BCB", "#52367C"];
 const BASE_DOT_FILL = "#E3DAEE";
 const REGION_FLAG_FILL = "#2D2438";
 const MIN_COUNTRIES_FOR_TAB = 3;
-const DESIGN_WIDTH = 1120; // the mockup's nominal map width; flag placement is computed in this space
+
+/** The one fixed frame every view renders into (world view's own size); the panel's CSS
+ * aspect-ratio matches this exactly, so switching tabs never changes the panel's size. */
+export const FRAME_WIDTH = 1120;
+export const FRAME_HEIGHT = 408;
+const FRAME_ASPECT = FRAME_WIDTH / FRAME_HEIGHT;
+
+/** Target dot pitch (in viewBox units, which equal on-screen px at the desktop frame size),
+ * roughly matching the world view's own dot density. */
+const REGION_DOT_SPACING = 11;
 
 /** France's and the Netherlands' European mainland only, so French Guiana / the Dutch Caribbean don't shade. */
 const MAINLAND_CLIP: Partial<Record<string, [number, number, number, number]>> = {
@@ -37,6 +46,65 @@ interface ViewConfig {
   region?: Region;
 }
 
+interface RegionViewSpec {
+  id: string;
+  tabLabel: string;
+  /** Vertical range, north to south. */
+  latMax: number;
+  latMin: number;
+  /** The view is centred on this longitude; the longitude range is derived from the frame's
+   * aspect ratio so the region fills the same fixed frame the world view uses, never growing it. */
+  lngCenter: number;
+  cosLatDeg: number;
+  region: Region;
+}
+
+const REGION_SPECS: RegionViewSpec[] = [
+  {
+    id: "europe",
+    tabLabel: "Europe",
+    latMax: 61,
+    latMin: 34,
+    lngCenter: 6,
+    cosLatDeg: 48,
+    region: "europe",
+  },
+  {
+    id: "caribbean",
+    tabLabel: "Caribbean & C. America",
+    latMax: 28,
+    latMin: 6,
+    lngCenter: -76,
+    cosLatDeg: 17,
+    region: "caribbean",
+  },
+];
+
+function buildRegionViewConfig(spec: RegionViewSpec): ViewConfig {
+  const latSpan = spec.latMax - spec.latMin;
+  const cosLat = Math.cos((spec.cosLatDeg * Math.PI) / 180);
+  const lonSpan = (FRAME_ASPECT * latSpan) / cosLat;
+  // Fixing pxPerDegLat to FRAME_HEIGHT/latSpan makes this view's own viewBox exactly
+  // FRAME_WIDTH x FRAME_HEIGHT, matching the world view's frame precisely, not just its ratio.
+  const pxPerDegLat = FRAME_HEIGHT / latSpan;
+  const stepLat = REGION_DOT_SPACING / pxPerDegLat;
+
+  return {
+    id: spec.id,
+    tabLabel: spec.tabLabel,
+    lngMin: spec.lngCenter - lonSpan / 2,
+    lngMax: spec.lngCenter + lonSpan / 2,
+    latMax: spec.latMax,
+    latMin: spec.latMin,
+    stepLat,
+    pxPerDegLat,
+    dotRadius: 0.325 * REGION_DOT_SPACING, // diameter = 0.65 * spacing, matching the world view's dots
+    cosLatDeg: spec.cosLatDeg,
+    multiTone: true,
+    region: spec.region,
+  };
+}
+
 const VIEW_CONFIGS: ViewConfig[] = [
   {
     id: "world",
@@ -51,34 +119,7 @@ const VIEW_CONFIGS: ViewConfig[] = [
     cosLatDeg: 0,
     multiTone: false,
   },
-  {
-    id: "europe",
-    tabLabel: "Europe",
-    lngMin: -12,
-    lngMax: 30,
-    latMax: 60,
-    latMin: 35.5,
-    stepLat: 0.4,
-    pxPerDegLat: 40,
-    dotRadius: 3.4,
-    cosLatDeg: 48,
-    multiTone: true,
-    region: "europe",
-  },
-  {
-    id: "caribbean",
-    tabLabel: "Caribbean & C. America",
-    lngMin: -92,
-    lngMax: -59,
-    latMax: 27.5,
-    latMin: 7.5,
-    stepLat: 0.18,
-    pxPerDegLat: 66,
-    dotRadius: 3.7,
-    cosLatDeg: 17,
-    multiTone: true,
-    region: "caribbean",
-  },
+  ...REGION_SPECS.map(buildRegionViewConfig),
 ];
 
 export interface FlagPlacement {
@@ -310,8 +351,8 @@ function computeFlagPlacements(
   width: number,
   height: number
 ): Map<string, FlagPlacement | null> {
-  const DW = DESIGN_WIDTH;
-  const DH = (DESIGN_WIDTH * height) / width;
+  const DW = FRAME_WIDTH;
+  const DH = (FRAME_WIDTH * height) / width;
 
   const items = pins.map((p) => ({
     ...p,

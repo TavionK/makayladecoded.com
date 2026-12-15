@@ -1,0 +1,47 @@
+---
+import type { CountryMapData } from "../lib/country-map-data";
+
+interface Props {
+  data: CountryMapData;
+  class?: string;
+}
+
+const { data, class: className } = Astro.props;
+---
+
+<div
+  role="group"
+  aria-label="Map view"
+  class:list={[
+    "border-line inline-flex gap-1 rounded-full border bg-white p-1 font-sans text-sm font-semibold",
+    className,
+  ]}
+>
+  {
+    data.views.map((v, i) => (
+      <button
+        type="button"
+        data-tab-id={v.id}
+        aria-pressed={i === 0 ? "true" : "false"}
+        class="dmx2-tab min-h-10 rounded-full px-[18px] py-2"
+      >
+        {v.tabLabel}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .dmx2-tab {
+    background: transparent;
+    color: #2d2438;
+    cursor: pointer;
+    border: 0;
+    font: inherit;
+    transition: background-color 0.15s ease;
+  }
+  .dmx2-tab[aria-pressed="true"] {
+    background: #6a4c93;
+    color: #ffffff;
+  }
+</style>

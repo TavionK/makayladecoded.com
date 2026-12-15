@@ -1,6 +1,6 @@
 ---
 import type { CountryMapData, FlagPlacement } from "../lib/country-map-data";
-import { REGION_FLAG_FILL } from "../lib/country-map-data";
+import { REGION_FLAG_FILL, FRAME_WIDTH, FRAME_HEIGHT } from "../lib/country-map-data";
 
 interface Props {
   data: CountryMapData;
@@ -39,18 +39,13 @@ function flagBoxStyle(placement: FlagPlacement | null): {
 <div class:list={["flex flex-col gap-5", className]} data-country-map>
   <div class="border-line bg-surface rounded-[24px] border p-5">
     <div
-      class="dmx2-panel bg-bg relative w-full overflow-hidden rounded-[14px]"
-      style={`aspect-ratio: ${data.views[0].width} / ${data.views[0].height}`}
+      class="dmx2-panel bg-bg relative overflow-hidden rounded-[14px]"
+      style={`aspect-ratio: ${FRAME_WIDTH} / ${FRAME_HEIGHT}`}
       data-panel
     >
       {
         data.views.map((v, i) => (
-          <div
-            class="absolute inset-0"
-            data-view-id={v.id}
-            data-aspect={`${v.width}/${v.height}`}
-            hidden={i !== 0}
-          >
+          <div class="absolute inset-0" data-view-id={v.id} hidden={i !== 0}>
             <div class="absolute inset-0" set:html={v.dotsSvg} />
 
             {v.pins.map((p) => {
@@ -96,40 +91,15 @@ function flagBoxStyle(placement: FlagPlacement | null): {
         ))
       }
     </div>
-
-    <div
-      role="group"
-      aria-label="Map view"
-      class="border-line mx-auto mt-5 flex w-fit gap-1 rounded-full border bg-white p-1 font-sans text-sm font-semibold"
-    >
-      {
-        data.views.map((v, i) => (
-          <button
-            type="button"
-            data-tab-id={v.id}
-            aria-pressed={i === 0 ? "true" : "false"}
-            class="dmx2-tab min-h-10 rounded-full px-[18px] py-2"
-          >
-            {v.tabLabel}
-          </button>
-        ))
-      }
-    </div>
   </div>
 </div>
 
-<style>
-  .dmx2-tab {
-    background: transparent;
-    color: #2d2438;
-    cursor: pointer;
-    border: 0;
-    font: inherit;
-    transition: background-color 0.15s ease;
-  }
-  .dmx2-tab[aria-pressed="true"] {
-    background: #6a4c93;
-    color: #ffffff;
+<style define:vars={{ frameWidth: FRAME_WIDTH, frameHeight: FRAME_HEIGHT }}>
+  .dmx2-panel {
+    /* Same fixed frame on every view: width fills the card, but never taller than 65vh,
+       and the aspect-ratio keeps the whole map visible (no crop) at either limit. */
+    width: min(100%, calc(65vh * var(--frameWidth) / var(--frameHeight)));
+    max-height: 65vh;
   }
 
   .dmx2-pin {
@@ -190,9 +160,6 @@ function flagBoxStyle(placement: FlagPlacement | null): {
     transform: scale(1.3);
   }
 
-  [data-panel] {
-    transition: aspect-ratio 0.25s ease;
-  }
   [data-view-id] {
     transition: opacity 0.25s ease;
   }
@@ -212,7 +179,6 @@ function flagBoxStyle(placement: FlagPlacement | null): {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-panel],
     [data-view-id],
     .dmx2-pin,
     .dmx2-flag {
@@ -226,9 +192,10 @@ function flagBoxStyle(placement: FlagPlacement | null): {
   const mobileQuery = window.matchMedia("(max-width: 767px)");
 
   document.querySelectorAll<HTMLElement>("[data-country-map]").forEach((root) => {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-id]"));
+    // Tabs now live in the page heading, outside this component's markup, so they're
+    // queried from the document rather than scoped to this root.
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tab-id]"));
     const views = Array.from(root.querySelectorAll<HTMLElement>("[data-view-id]"));
-    const panel = root.querySelector<HTMLElement>("[data-panel]");
 
     function currentView(): HTMLElement | undefined {
       return views.find((v) => !v.hidden);
@@ -241,29 +208,26 @@ function flagBoxStyle(placement: FlagPlacement | null): {
 
       tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tabId === viewId)));
 
-      const applyAspect = () => {
-        const aspect = target.dataset.aspect;
-        if (panel && aspect) panel.style.aspectRatio = aspect.replace("/", " / ");
-      };
-
       if (reduceMotion || !current) {
         views.forEach((v) => (v.hidden = v !== target));
-        applyAspect();
       } else {
-        current.style.opacity = "0";
-        applyAspect();
+        // A true simultaneous cross-fade: both views animate opacity together over 250ms,
+        // rather than fading out then in sequentially. Nothing else (size, scroll) moves.
+        target.hidden = false;
+        target.style.opacity = "0";
+        current.style.transition = "opacity 250ms ease";
+        target.style.transition = "opacity 250ms ease";
+        requestAnimationFrame(() => {
+          current.style.opacity = "0";
+          target.style.opacity = "1";
+        });
         window.setTimeout(() => {
           current.hidden = true;
+          current.style.transition = "";
           current.style.opacity = "";
-          target.hidden = false;
-          target.style.opacity = "0";
-          requestAnimationFrame(() => {
-            target.style.opacity = "1";
-            window.setTimeout(() => {
-              target.style.opacity = "";
-            }, 260);
-          });
-        }, 250);
+          target.style.transition = "";
+          target.style.opacity = "";
+        }, 260);
       }
 
       if (pushHash) history.replaceState(null, "", `#${viewId}`);
