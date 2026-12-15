@@ -37,25 +37,6 @@ function flagBoxStyle(placement: FlagPlacement | null): {
 ---
 
 <div class:list={["flex flex-col gap-5", className]} data-country-map>
-  <div
-    role="group"
-    aria-label="Map view"
-    class="border-line inline-flex gap-1 self-end rounded-full border bg-white p-1 font-sans text-sm font-semibold"
-  >
-    {
-      data.views.map((v, i) => (
-        <button
-          type="button"
-          data-tab-id={v.id}
-          aria-pressed={i === 0 ? "true" : "false"}
-          class="dmx2-tab min-h-10 rounded-full px-[18px] py-2"
-        >
-          {v.tabLabel}
-        </button>
-      ))
-    }
-  </div>
-
   <div class="border-line bg-surface rounded-[24px] border p-5">
     <div
       class="dmx2-panel bg-bg relative w-full overflow-hidden rounded-[14px]"
@@ -112,6 +93,25 @@ function flagBoxStyle(placement: FlagPlacement | null): {
               );
             })}
           </div>
+        ))
+      }
+    </div>
+
+    <div
+      role="group"
+      aria-label="Map view"
+      class="border-line mx-auto mt-5 flex w-fit gap-1 rounded-full border bg-white p-1 font-sans text-sm font-semibold"
+    >
+      {
+        data.views.map((v, i) => (
+          <button
+            type="button"
+            data-tab-id={v.id}
+            aria-pressed={i === 0 ? "true" : "false"}
+            class="dmx2-tab min-h-10 rounded-full px-[18px] py-2"
+          >
+            {v.tabLabel}
+          </button>
         ))
       }
     </div>
