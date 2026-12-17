@@ -8,6 +8,8 @@ export interface Country {
   region: Region;
   /** A point inside the country where its pin sits: [lat, lng]. */
   pin: [number, number];
+  /** Visited only as a stopover: shaded on the map, but no trip page and no flag. */
+  stopover?: boolean;
 }
 
 export const countries: Country[] = [
@@ -63,7 +65,14 @@ export const countries: Country[] = [
   { name: "Mexico", slug: "mexico", iso: "484", region: "world", pin: [23.8, -102.5] },
   { name: "Morocco", slug: "morocco", iso: "504", region: "world", pin: [31.8, -7.1] },
   { name: "Thailand", slug: "thailand", iso: "764", region: "world", pin: [15.3, 101.0] },
-  { name: "Turkey", slug: "turkey", iso: "792", region: "world", pin: [39.0, 35.0] },
+  {
+    name: "Turkey",
+    slug: "turkey",
+    iso: "792",
+    region: "world",
+    pin: [39.0, 35.0],
+    stopover: true,
+  },
 ];
 
 export const countryBySlug = new Map(countries.map((c) => [c.slug, c]));

@@ -178,7 +178,7 @@ function writeCache(key: string, data: unknown): void {
 
 export function getVisitedCountries(trips: CollectionEntry<"trips">[]): Country[] {
   const visitedSlugs = new Set(trips.filter((t) => !t.data.draft).map((t) => t.id));
-  return countries.filter((c) => visitedSlugs.has(c.slug));
+  return countries.filter((c) => c.stopover || visitedSlugs.has(c.slug));
 }
 
 type Geometries = { id?: string | number; properties?: { name?: string } }[];
@@ -485,9 +485,12 @@ export function buildCountryMapData(trips: CollectionEntry<"trips">[]): CountryM
     }
 
     const placementInputs: PlacementInput[] = raw.pins
-      .filter(
-        (p) => view.region || !activeRegions.has(countries.find((c) => c.slug === p.slug)!.region)
-      )
+      .filter((p) => {
+        const country = countries.find((c) => c.slug === p.slug)!;
+        // Stopover countries are shaded but have no trip page to link a flag to.
+        if (country.stopover) return false;
+        return view.region || !activeRegions.has(country.region);
+      })
       .map((p) => ({ key: p.slug, label: p.name.toUpperCase(), xPct: p.xPct, yPct: p.yPct }));
 
     // World view: collapse each active region into one region pin at the projected centroid
