@@ -1,8 +1,8 @@
 ---
 title: "Mexico"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2023-06-01
+end: 2023-06-01
+datesTbd: false
 cover:
   alt: "Mexico trip cover photo"
   aspect: "16/9"

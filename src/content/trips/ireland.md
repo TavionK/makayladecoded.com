@@ -2,7 +2,7 @@
 title: "Ireland"
 start: 2026-07-01
 end: 2026-07-01
-datesTbd: true
+datesTbd: false
 cover:
   alt: "Ireland trip cover photo"
   aspect: "16/9"

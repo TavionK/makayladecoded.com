@@ -2,7 +2,7 @@
 title: "Guatemala"
 start: 2026-07-01
 end: 2026-07-01
-datesTbd: true
+datesTbd: false
 cover:
   alt: "Guatemala trip cover photo"
   aspect: "16/9"

@@ -1,8 +1,8 @@
 ---
 title: "Puerto Rico"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2019-03-01
+end: 2019-03-01
+datesTbd: false
 cover:
   alt: "Puerto Rico trip cover photo"
   aspect: "16/9"

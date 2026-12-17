@@ -7,8 +7,7 @@ import Lightbox from "../../components/Lightbox.astro";
 import DotRouteMap from "../../components/DotRouteMap.astro";
 import { slugify } from "../../lib/slugify";
 import {
-  formatDatesAndLength,
-  tripLengthDays,
+  formatTripDate,
   citiesLabel,
   routeLabel,
   cityCountLabel,
@@ -32,8 +31,8 @@ const nextTrip =
 
 const metaLine =
   trip.data.stops.length > 0
-    ? `${formatDatesAndLength(trip.data.start, trip.data.end, trip.data.datesTbd)} · ${cityCountLabel(trip.data.stops)}`
-    : formatDatesAndLength(trip.data.start, trip.data.end, trip.data.datesTbd);
+    ? `${formatTripDate(trip.data.start, trip.data.datesTbd)} · ${cityCountLabel(trip.data.stops)}`
+    : formatTripDate(trip.data.start, trip.data.datesTbd);
 
 const LAYOUT_ORDER = ["full", "pair", "triple", "mixed"] as const;
 const LAYOUT_SIZES: Record<(typeof LAYOUT_ORDER)[number], number> = {
@@ -74,7 +73,7 @@ const description =
     ? `A trip to ${trip.data.title}.`
     : trip.data.datesTbd
       ? `An upcoming trip through ${citiesLabel(trip.data.stops)}.`
-      : `A ${tripLengthDays(trip.data.start, trip.data.end)}-day trip through ${citiesLabel(trip.data.stops)}.`;
+      : `A trip through ${citiesLabel(trip.data.stops)}.`;
 ---
 
 <Layout

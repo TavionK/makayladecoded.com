@@ -1,8 +1,8 @@
 ---
 title: "Portugal"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2022-11-01
+end: 2022-11-01
+datesTbd: false
 cover:
   alt: "Portugal trip cover photo"
   aspect: "16/9"

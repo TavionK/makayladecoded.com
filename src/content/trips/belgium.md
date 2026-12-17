@@ -1,8 +1,8 @@
 ---
 title: "Belgium"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2020-02-01
+end: 2020-02-01
+datesTbd: false
 cover:
   alt: "Belgium trip cover photo"
   aspect: "16/9"

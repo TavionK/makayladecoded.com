@@ -2,7 +2,7 @@
 title: "Morocco"
 start: 2026-02-01
 end: 2026-02-01
-datesTbd: true
+datesTbd: false
 cover:
   alt: "Morocco trip cover photo"
   aspect: "16/9"

@@ -1,8 +1,8 @@
 ---
 title: "The Bahamas"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2014-05-01
+end: 2014-05-01
+datesTbd: false
 cover:
   alt: "The Bahamas trip cover photo"
   aspect: "16/9"

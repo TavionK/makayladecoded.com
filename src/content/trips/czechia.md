@@ -1,8 +1,8 @@
 ---
 title: "Czechia"
-start: 2026-03-01
-end: 2026-03-01
-datesTbd: true
+start: 2026-06-01
+end: 2026-06-01
+datesTbd: false
 cover:
   alt: "Czechia trip cover photo"
   aspect: "16/9"

@@ -1,7 +1,7 @@
 ---
 title: "Switzerland"
-start: 2026-08-20
-end: 2026-08-23
+start: 2026-08-01
+end: 2026-08-01
 datesTbd: false
 cover:
   alt: "Switzerland trip cover photo"

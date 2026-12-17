@@ -1,8 +1,8 @@
 ---
 title: "Slovakia"
-start: 2026-05-01
-end: 2026-05-01
-datesTbd: true
+start: 2026-06-01
+end: 2026-06-01
+datesTbd: false
 cover:
   alt: "Slovakia trip cover photo"
   aspect: "16/9"

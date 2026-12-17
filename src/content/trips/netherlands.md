@@ -1,7 +1,7 @@
 ---
 title: "Netherlands"
-start: 2026-09-04
-end: 2026-09-13
+start: 2026-09-01
+end: 2026-09-01
 datesTbd: false
 cover:
   alt: "Netherlands trip cover photo"

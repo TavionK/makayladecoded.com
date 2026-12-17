@@ -1,8 +1,8 @@
 ---
 title: "Germany"
-start: 2026-02-01
-end: 2026-02-01
-datesTbd: true
+start: 2026-06-01
+end: 2026-06-01
+datesTbd: false
 cover:
   alt: "Germany trip cover photo"
   aspect: "16/9"

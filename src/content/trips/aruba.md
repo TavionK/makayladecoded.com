@@ -1,8 +1,8 @@
 ---
 title: "Aruba"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2019-05-01
+end: 2019-05-01
+datesTbd: false
 cover:
   alt: "Aruba trip cover photo"
   aspect: "16/9"

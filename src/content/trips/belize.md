@@ -1,8 +1,8 @@
 ---
 title: "Belize"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2023-05-01
+end: 2023-05-01
+datesTbd: false
 cover:
   alt: "Belize trip cover photo"
   aspect: "16/9"

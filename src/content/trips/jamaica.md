@@ -1,8 +1,8 @@
 ---
 title: "Jamaica"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2022-06-01
+end: 2022-06-01
+datesTbd: false
 cover:
   alt: "Jamaica trip cover photo"
   aspect: "16/9"

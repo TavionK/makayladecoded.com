@@ -2,7 +2,7 @@
 title: "Hungary"
 start: 2026-06-01
 end: 2026-06-01
-datesTbd: true
+datesTbd: false
 cover:
   alt: "Hungary trip cover photo"
   aspect: "16/9"

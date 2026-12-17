@@ -1,8 +1,8 @@
 ---
 title: "Curaçao"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2024-12-01
+end: 2024-12-01
+datesTbd: false
 cover:
   alt: "Curaçao trip cover photo"
   aspect: "16/9"

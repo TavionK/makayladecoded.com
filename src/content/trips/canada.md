@@ -1,8 +1,8 @@
 ---
 title: "Canada"
-start: 2026-01-01
-end: 2026-01-01
-datesTbd: true
+start: 2026-10-01
+end: 2026-10-01
+datesTbd: false
 cover:
   alt: "Canada trip cover photo"
   aspect: "16/9"
